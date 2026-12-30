@@ -1090,11 +1090,49 @@ export async function addCallIceCandidate(
   }
 }
 
+export function export async function sendCallControlMessage(
+  callId: string,
+  senderId: string,
+  action:
+    | 'request_ice_restart'
+    | 'hold'
+    | 'resume'
+    | 'video_on'
+    | 'video_off'
+    | 'screen_on'
+    | 'screen_off'
+): Promise<void> {
+  const candidateId = generateDocId('ctl');
+  const serialized = JSON.stringify({ __sowchatControl: action, ts: Date.now() });
+  try {
+    await setDoc(doc(db, 'calls', callId, 'candidates', candidateId), {
+      id: candidateId,
+      callId,
+      senderId,
+      candidate: serialized,
+      createdAt: serverTimestamp(),
+    });
+  } catch {
+    // Best-effort call control signaling
+  }
+}
+
 export function subscribeCallIceCandidates(
   callId: string,
-  onCandidate: (senderId: string, candidate: RTCIceCandidateInit) => void
+  onCandidate: (senderId: string, candidate: RTCIceCandidateInit) => void,
+  onControl?: (
+    senderId: string,
+    action:
+      | 'request_ice_restart'
+      | 'hold'
+      | 'resume'
+      | 'video_on'
+      | 'video_off'
+      | 'screen_on'
+      | 'screen_off'
+  ) => void
 ): Unsubscribe {
-  const q = query(collection(db, 'calls', callId, 'candidates'), limit(120));
+  const q = query(collection(db, 'calls', callId, 'candidates'), limit(300));
   const seen = new Set<string>();
   return onSnapshot(
     q,
@@ -1105,7 +1143,35 @@ export function subscribeCallIceCandidates(
         const data = change.doc.data() as { senderId?: string; candidate?: string };
         if (!data.senderId || !data.candidate) return;
         try {
-          onCandidate(data.senderId, JSON.parse(data.candidate) as RTCIceCandidateInit);
+          const parsed = JSON.parse(data.candidate) as Record<string, unknown>;
+          if (parsed && typeof parsed.__sowchatControl === 'string') {
+            if (onControl) {
+              const valid = new Set([
+                'request_ice_restart',
+                'hold',
+                'resume',
+                'video_on',
+                'video_off',
+                'screen_on',
+                'screen_off',
+              ]);
+              if (valid.has(parsed.__sowchatControl)) {
+                onControl(
+                  data.senderId,
+                  parsed.__sowchatControl as
+                    | 'request_ice_restart'
+                    | 'hold'
+                    | 'resume'
+                    | 'video_on'
+                    | 'video_off'
+                    | 'screen_on'
+                    | 'screen_off'
+                );
+              }
+            }
+            return;
+          }
+          onCandidate(data.senderId, parsed as RTCIceCandidateInit);
         } catch {
           // Ignore malformed candidate
         }
