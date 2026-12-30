@@ -512,3 +512,511 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     )}
                   </div>
                 </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t.firstName}</label>
+                    <input type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t.lastName}</label>
+                    <input type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-sm" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t.birthDate}</label>
+                    <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t.country}</label>
+                    <select
+                      value={selectedCountry.code}
+                      onChange={(e) => {
+                        const found = findCountryByCode(e.target.value);
+                        if (found) setCountry(found.name);
+                      }}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-sm"
+                    >
+                      {COUNTRIES.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.name} ({c.dial})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t.phone}</label>
+                  <div className="flex gap-2">
+                    <select
+                      aria-label="Indicatif pays"
+                      value={selectedCountry.code}
+                      onChange={(e) => {
+                        const found = findCountryByCode(e.target.value);
+                        if (found) setCountry(found.name);
+                      }}
+                      className="w-28 px-2.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-slate-800 border border-indigo-200 dark:border-slate-700 text-xs font-mono font-semibold text-blue-900 dark:text-violet-200 shrink-0 tabular-nums"
+                    >
+                      {COUNTRIES.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.dial} ({c.code})
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="tel"
+                      value={phoneLocal}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (raw.trim().startsWith('+')) {
+                          const detected = detectCountryFromPhone(raw);
+                          if (detected) {
+                            setCountry(detected.name);
+                            setPhoneLocal(stripDialCode(raw, detected.dial));
+                            return;
+                          }
+                        }
+                        setPhoneLocal(raw);
+                      }}
+                      placeholder={selectedCountry.code === 'GN' ? '620 00 00 00' : '6 00 00 00 00'}
+                      className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-sm font-mono"
+                    />
+                  </div>
+                  {fullInternationalPhone && (
+                    <p className="text-[11px] font-mono text-indigo-700 dark:text-indigo-300 mt-1">
+                      {fullInternationalPhone}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">{t.bio}</label>
+                  <textarea rows={2} maxLength={240} value={bio} onChange={(e) => setBio(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-sm resize-none" />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => void handlePasswordReset()}
+                    className="px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-slate-700 text-xs font-medium inline-flex items-center gap-1.5"
+                  >
+                    <KeyRound className="w-3.5 h-3.5" /> {t.resetPassword}
+                  </button>
+                  <button type="submit" className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-800 to-violet-700 text-white text-sm font-semibold">
+                    {t.save}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {section === 'install' && (
+              <div className="space-y-4">
+                <h2 className="hidden md:block font-display font-bold text-lg text-slate-900 dark:text-white">
+                  Installer & Partager SowChat
+                </h2>
+                <PWAInstallButton variant="card" senderName={currentUser.fullName} />
+              </div>
+            )}
+
+            {section === 'privacy' && (
+              <div className="space-y-5">
+                <h2 className="hidden md:block font-display font-bold text-lg">{t.privacy}</h2>
+                <label className="flex items-center justify-between gap-4 cursor-pointer">
+                  <div>
+                    <p className="text-sm font-medium">{t.phoneVisibleLabel}</p>
+                    <p className="text-xs text-slate-500">{t.emailPrivateNote}</p>
+                  </div>
+                  <input type="checkbox" checked={phoneVisible} onChange={(e) => setPhoneVisible(e.target.checked)} className="w-4 h-4 accent-blue-800" />
+                </label>
+                <label className="flex items-center justify-between gap-4 cursor-pointer">
+                  <div>
+                    <p className="text-sm font-medium">Présence en ligne</p>
+                    <p className="text-xs text-slate-500">Afficher quand vous êtes en ligne ou votre dernière heure de connexion</p>
+                  </div>
+                  <input type="checkbox" checked={showOnlineStatus} onChange={(e) => setShowOnlineStatus(e.target.checked)} className="w-4 h-4 accent-blue-800" />
+                </label>
+                <label className="flex items-center justify-between gap-4 cursor-pointer">
+                  <span className="text-sm font-medium">{t.showReadReceipts}</span>
+                  <input type="checkbox" checked={showReadReceipts} onChange={(e) => setShowReadReceipts(e.target.checked)} className="w-4 h-4 accent-blue-800" />
+                </label>
+                <div>
+                  <label className="block text-sm font-medium mb-1.5">{t.statuses}</label>
+                  <select value={statusVisibility} onChange={(e) => setStatusVisibility(e.target.value as StatusVisibility)} className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-sm">
+                    <option value="everyone">{t.visibilityEveryone}</option>
+                    <option value="contacts">{t.visibilityContacts}</option>
+                    <option value="nobody">{t.visibilityNobody}</option>
+                  </select>
+                </div>
+                <button type="button" onClick={() => void handleSavePrivacy()} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-800 to-violet-700 text-white text-sm font-semibold">
+                  {t.save}
+                </button>
+
+                <div className="pt-5 border-t border-indigo-100 dark:border-slate-800">
+                  {!confirmDelete ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(true)}
+                      className="text-xs font-semibold text-red-700 dark:text-red-400 inline-flex items-center gap-1.5 hover:underline"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> {t.deleteAccount}
+                    </button>
+                  ) : (
+                    <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 space-y-3">
+                      <p className="text-xs text-red-800 dark:text-red-300">{t.deleteAccountConfirm}</p>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => void handleRequestDeletion()} className="px-3.5 py-1.5 rounded-lg bg-red-700 text-white text-xs font-semibold">{t.confirm}</button>
+                        <button type="button" onClick={() => setConfirmDelete(false)} className="px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs">{t.cancel}</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {section === 'notifications' && (
+              <div className="space-y-4">
+                <h2 className="hidden md:block font-display font-bold text-lg">{t.notifications}</h2>
+                {[
+                  { label: t.notifMessages, val: notifMsg, set: setNotifMsg },
+                  { label: t.notifGroups, val: notifGrp, set: setNotifGrp },
+                  { label: t.notifCalls, val: notifCalls, set: setNotifCalls },
+                  { label: t.notifAnnouncements, val: notifAnn, set: setNotifAnn },
+                ].map((row) => (
+                  <label key={row.label} className="flex items-center justify-between gap-4 py-1 cursor-pointer">
+                    <span className="text-sm font-medium">{row.label}</span>
+                    <input type="checkbox" checked={row.val} onChange={(e) => row.set(e.target.checked)} className="w-4 h-4 accent-blue-800" />
+                  </label>
+                ))}
+                <button type="button" onClick={() => void handleSaveNotifications()} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-800 to-violet-700 text-white text-sm font-semibold">
+                  {t.save}
+                </button>
+              </div>
+            )}
+
+            {section === 'wallpaper' && (
+              <div className="space-y-5">
+                <div className="hidden md:block">
+                  <h2 className="font-display font-bold text-lg text-slate-900 dark:text-white">
+                    {lang === 'en' ? 'Wallpapers' : lang === 'es' ? 'Fondos' : lang === 'pt' ? 'Fundos' : lang === 'ar' ? 'الخلفيات' : 'Fonds d’écran'}
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Choisissez l’ambiance qui vous plaît pour toute l’application et vos discussions.
+                  </p>
+                </div>
+
+                {/* Live mini chat preview */}
+                <div className="sow-chat-canvas rounded-2xl border border-indigo-200/80 dark:border-indigo-800/60 p-4 space-y-2.5 shadow-inner">
+                  <div className="max-w-[78%] rounded-2xl rounded-tl-md bg-white/95 dark:bg-slate-800/95 px-3.5 py-2 text-xs text-slate-800 dark:text-slate-100 shadow-sm">
+                    Salut ! J’adore ce nouveau fond d’écran.
+                  </div>
+                  <div className="ml-auto max-w-[78%] rounded-2xl rounded-tr-md bg-gradient-to-r from-blue-800 to-violet-700 px-3.5 py-2 text-xs text-white shadow-sm">
+                    Merci ! Il s’applique partout instantanément.
+                  </div>
+                </div>
+
+                {/* Light / Dark mode toggle */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChangeTheme('light');
+                      void updateUserPublicProfile(currentUser.uid, { theme: 'light' });
+                    }}
+                    className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
+                      theme === 'light'
+                        ? 'border-blue-700 bg-blue-50 text-blue-900 dark:bg-blue-950/40 dark:text-blue-200'
+                        : 'border-indigo-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    <Sun className="w-4 h-4" />
+                    {t.lightTheme}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChangeTheme('dark');
+                      void updateUserPublicProfile(currentUser.uid, { theme: 'dark' });
+                    }}
+                    className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
+                      theme === 'dark'
+                        ? 'border-violet-500 bg-violet-950/50 text-violet-100'
+                        : 'border-indigo-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    <Moon className="w-4 h-4" />
+                    {t.darkTheme}
+                  </button>
+                </div>
+
+                {/* Preset wallpaper gallery */}
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-indigo-800 dark:text-indigo-300 mb-2.5">
+                    Thèmes intégrés
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {WALLPAPERS.map((wp) => {
+                      const active = wallpaperId === wp.id;
+                      const swatchBg = theme === 'dark' ? wp.previewDark : wp.previewLight;
+                      return (
+                        <button
+                          key={wp.id}
+                          type="button"
+                          onClick={() => handleSelectWallpaper(wp.id)}
+                          className={`group rounded-2xl overflow-hidden border text-left transition-all ${
+                            active
+                              ? 'border-violet-600 ring-2 ring-violet-500/40 shadow-md'
+                              : 'border-indigo-200/80 dark:border-slate-700/80 hover:border-violet-400'
+                          }`}
+                        >
+                          <div
+                            className="h-20 relative w-full"
+                            style={{ background: swatchBg }}
+                          >
+                            {active && (
+                              <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-violet-600 text-white flex items-center justify-center shadow">
+                                <Check className="w-3.5 h-3.5" />
+                              </span>
+                            )}
+                          </div>
+                          <div className="px-2.5 py-2 bg-white/90 dark:bg-slate-900/90 text-xs font-medium text-slate-800 dark:text-slate-100 truncate">
+                            {wp.name}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Custom image from device gallery */}
+                <div className="pt-4 border-t border-indigo-100 dark:border-slate-800 space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
+                    Image personnelle
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-800 to-violet-700 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer hover:opacity-95 transition-opacity">
+                      <ImagePlus className="w-4 h-4" />
+                      Choisir depuis ma galerie
+                      <input type="file" accept="image/*" onChange={handleUploadWallpaper} className="sr-only" />
+                    </label>
+                    {customWallpaperUrl && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectWallpaper('custom')}
+                          className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 ${
+                            wallpaperId === 'custom'
+                              ? 'border-violet-600 bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-200'
+                              : 'border-indigo-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                          }`}
+                        >
+                          {wallpaperId === 'custom' && <Check className="w-3.5 h-3.5" />}
+                          Utiliser ma photo
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleRemoveCustomWallpaper}
+                          className="px-3.5 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 text-xs font-semibold text-red-700 dark:text-red-400 inline-flex items-center gap-1.5"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Retirer
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {section === 'blocked' && (
+              <div className="space-y-4">
+                <h2 className="hidden md:block font-display font-bold text-lg">{t.blockedUsers}</h2>
+                {blockedList.length === 0 ? (
+                  <p className="text-sm text-slate-500">{t.noBlocked}</p>
+                ) : (
+                  <ul className="divide-y divide-indigo-100 dark:divide-slate-800">
+                    {blockedList.map((uid) => {
+                      const u = usersById[uid];
+                      return (
+                        <li key={uid} className="py-3 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <Avatar name={u?.fullName || uid} src={u?.photoUrl} size="sm" />
+                            <span className="text-sm font-medium truncate">{u?.fullName || uid}</span>
+                          </div>
+                          <button type="button" onClick={() => onUnblock(uid)} className="px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-slate-700 text-xs font-semibold">
+                            {t.unblock}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {section === 'reports' && (
+              <div className="space-y-4">
+                <h2 className="hidden md:block font-display font-bold text-lg">{t.reports}</h2>
+                {myReports.length === 0 ? (
+                  <p className="text-sm text-slate-500">{t.noReports}</p>
+                ) : (
+                  <ul className="divide-y divide-indigo-100 dark:divide-slate-800">
+                    {myReports.map((r) => (
+                      <li key={r.id} className="py-3">
+                        <div className="flex items-center justify-between text-xs mb-1">
+                          <span className="font-semibold">{r.reason} · {r.targetLabel || r.targetType}</span>
+                          <span className="font-mono text-slate-500">{r.status} · {formatMessageTime(r.createdAt, lang)}</span>
+                        </div>
+                        {r.adminNote && <p className="text-xs text-blue-900 dark:text-blue-300">{r.adminNote}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {/* Real direct Help & Support messaging to Alpha Bella Sow */}
+            {section === 'help' && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="hidden md:block font-display font-bold text-lg text-slate-900 dark:text-white mb-1">
+                    {t.helpSupport}
+                  </h2>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Un souci avec votre compte, un groupe ou un message ? Écrivez directement à l’administrateur principal (Alpha Bella Sow).
+                  </p>
+                </div>
+
+                <form onSubmit={handleSendHelp} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                      {t.helpSubject}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={120}
+                      value={helpSubject}
+                      onChange={(e) => setHelpSubject(e.target.value)}
+                      placeholder="Ex : Problème de notification, question de compte..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                      Message
+                    </label>
+                    <textarea
+                      rows={4}
+                      required
+                      maxLength={2000}
+                      value={helpMessage}
+                      onChange={(e) => setHelpMessage(e.target.value)}
+                      placeholder={t.helpMessagePlaceholder}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 text-sm resize-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={sendingTicket}
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-800 to-violet-700 text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-60"
+                  >
+                    <Send className="w-4 h-4" />
+                    {sendingTicket ? t.loading : t.sendHelpMessage}
+                  </button>
+                </form>
+
+                <div className="pt-4 border-t border-indigo-100 dark:border-slate-800">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-indigo-800 dark:text-indigo-300 mb-3">
+                    {t.myTickets}
+                  </h3>
+                  {myTickets.length === 0 ? (
+                    <p className="text-xs text-slate-500">{t.noTickets}</p>
+                  ) : (
+                    <ul className="space-y-3">
+                      {myTickets.map((tk) => (
+                        <li key={tk.id} className="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-slate-800/70 border border-indigo-200/60 dark:border-slate-700/60">
+                          <div className="flex items-center justify-between gap-2 text-xs mb-1">
+                            <span className="font-semibold text-slate-900 dark:text-white">{tk.subject}</span>
+                            <span className="font-mono text-[11px] text-indigo-700 dark:text-indigo-300">
+                              {tk.status} · {formatMessageTime(tk.createdAt, lang)}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap">{tk.message}</p>
+                          {tk.adminReply && (
+                            <div className="mt-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-700/60">
+                              <p className="text-[11px] font-semibold text-blue-800 dark:text-violet-300 mb-0.5">
+                                {t.adminReply}
+                              </p>
+                              <p className="text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap">
+                                {tk.adminReply}
+                              </p>
+                            </div>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Complete Terms of Use & Privacy Policy */}
+            {section === 'terms' && (
+              <div className="space-y-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                <h2 className="hidden md:block font-display font-bold text-xl text-slate-900 dark:text-white">
+                  {t.termsOfUse}
+                </h2>
+                <div className="space-y-3 text-xs sm:text-sm">
+                  <div>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-0.5">1. Respect et bonne conduite</h3>
+                    <p>SowChat est un espace de communication international fondé sur le respect mutuel. Les insultes, menaces, harcèlement, discours de haine ou contenus illégaux sont strictement interdits.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-0.5">2. Lutte contre les virus, arnaques et spam</h3>
+                    <p>Tout envoi de fichier exécutable, script malveillant, virus, lien d’hameçonnage ou spam est automatiquement bloqué et signalé à l’administrateur de SowChat afin de protéger la communauté.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-0.5">3. Confidentialité des conversations</h3>
+                    <p>Vos adresses e-mail et dates de naissance restent strictement privées. Les conversations privées sont réservées exclusivement aux participants concernés et ne sont pas librement lisibles par les administrateurs.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-0.5">4. Récupération de compte</h3>
+                    <p>Votre compte, vos groupes et votre historique sont synchronisés sur le cloud sécurisé. En cas de perte ou changement de téléphone, reconnectez-vous avec vos identifiants habituels (Google, téléphone ou e-mail) pour tout retrouver.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-0.5">5. Modération et suspension</h3>
+                    <p>Tout non-respect des présentes conditions peut entraîner un avertissement, la suppression du contenu signalé ou la suspension temporaire/définitive du compte après examen par l’administration.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-0.5">6. Évolution du service</h3>
+                    <p>SowChat évolue continuellement pour améliorer la sécurité et l’expérience de ses utilisateurs dans tous les pays.</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Upgraded About tribute honoring Alpha Bella Sow */}
+            {section === 'about' && (
+              <div className="text-center py-8 space-y-4">
+                <div className="flex justify-center mb-2">
+                  <SowChatLogo size={58} />
+                </div>
+                <h2 className="font-display font-extrabold text-2xl tracking-tight text-slate-950 dark:text-white">
+                  SOWCHAT
+                </h2>
+                <p className="text-sm font-semibold text-violet-700 dark:text-violet-300">
+                  {t.creatorCredit}
+                </p>
+                <p className="text-sm text-slate-700 dark:text-slate-200 max-w-md mx-auto leading-relaxed">
+                  {t.creatorStory}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
