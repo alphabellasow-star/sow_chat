@@ -40,8 +40,6 @@ import {
   validateInternationalPhone,
 } from '../utils/validation';
 import { SowChatLogo } from './SowChatLogo';
-import { PWAInstallButton } from './PWAInstallButton';
-
 export type AuthScreen = 'welcome' | 'login' | 'register' | 'forgot';
 
 interface AuthViewsProps {
@@ -473,8 +471,8 @@ export const AuthViews: React.FC<AuthViewsProps> = ({
                   >
                     {t.createAccount}
                   </button>
-                  <PWAInstallButton variant="compact" />
-                </div>
+              
+              </div>
 
                 {error && (
                   <p role="alert" className="text-sm text-red-700 dark:text-red-300 mb-4">
