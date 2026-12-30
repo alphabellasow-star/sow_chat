@@ -7,8 +7,7 @@ import {
   Camera,
   Check,
   ChevronRight,
-  Download,
-  FileText,
+   FileText,
   Flag,
   HelpCircle,
   ImagePlus,
@@ -58,12 +57,11 @@ import {
   type WallpaperId,
 } from '../utils/wallpapers';
 import { Avatar } from './Avatar';
-import { PWAInstallButton } from './PWAInstallButton';
 import { SowChatLogo } from './SowChatLogo';
 
 type SettingsSection =
   | 'profile'
-  | 'install'
+  | 
   | 'privacy'
   | 'notifications'
   | 'wallpaper'
@@ -316,7 +314,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   const navItems: { id: SettingsSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'profile', label: t.profile, icon: UserIcon },
-    { id: 'install', label: 'Installer & Partager', icon: Download },
+    
     { id: 'privacy', label: t.privacy, icon: Shield },
     { id: 'notifications', label: t.notifications, icon: Bell },
     { id: 'wallpaper', label: lang === 'en' ? 'Wallpapers' : lang === 'es' ? 'Fondos' : lang === 'pt' ? 'Fundos' : lang === 'ar' ? 'الخلفيات' : 'Fonds d’écran', icon: Palette },
@@ -611,14 +609,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </form>
             )}
 
-            {section === 'install' && (
-              <div className="space-y-4">
-                <h2 className="hidden md:block font-display font-bold text-lg text-slate-900 dark:text-white">
-                  Installer & Partager SowChat
-                </h2>
-                <PWAInstallButton variant="card" senderName={currentUser.fullName} />
-              </div>
-            )}
+            
 
             {section === 'privacy' && (
               <div className="space-y-5">
